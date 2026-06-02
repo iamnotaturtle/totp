@@ -13,8 +13,11 @@ export function createTotp(config: TotpConfig): OTPAuth.TOTP {
   })
 }
 
-export function generateCode(totp: OTPAuth.TOTP): string {
-  return totp.generate()
+export function generateCode(
+  totp: OTPAuth.TOTP,
+  timestamp = Date.now(),
+): string {
+  return totp.generate({ timestamp })
 }
 
 export function formatCode(code: string): string {
@@ -33,8 +36,13 @@ export function validateCode(
   totp: OTPAuth.TOTP,
   token: string,
   window: number,
+  timestamp = Date.now(),
 ): number | null {
-  return totp.validate({ token: token.replace(/\s/g, ''), window })
+  return totp.validate({
+    token: token.replace(/\s/g, ''),
+    window,
+    timestamp,
+  })
 }
 
 export function generateSecret(): string {
@@ -42,12 +50,47 @@ export function generateSecret(): string {
   return secret.base32
 }
 
-export function getRemainingMs(totp: OTPAuth.TOTP): number {
-  return totp.remaining()
+export function getRemainingMs(
+  totp: OTPAuth.TOTP,
+  timestamp = Date.now(),
+): number {
+  return totp.remaining({ timestamp })
 }
 
-export function getProgress(totp: OTPAuth.TOTP): number {
-  const remaining = totp.remaining()
+export function getProgress(
+  totp: OTPAuth.TOTP,
+  timestamp = Date.now(),
+): number {
+  const remaining = totp.remaining({ timestamp })
   const periodMs = totp.period * 1000
   return remaining / periodMs
+}
+
+export function generateWrongCode(digits: number): string {
+  let code = ''
+  for (let i = 0; i < digits; i++) {
+    code += Math.floor(Math.random() * 10).toString()
+  }
+  return code
+}
+
+export function flipOneDigit(code: string): string {
+  const normalized = code.replace(/\s/g, '')
+  if (!normalized) return code
+
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const chars = normalized.split('')
+    const idx = Math.floor(Math.random() * chars.length)
+    const digit = parseInt(chars[idx], 10)
+    if (Number.isNaN(digit)) continue
+    chars[idx] = ((digit + 1) % 10).toString()
+    const flipped = chars.join('')
+    if (flipped !== normalized) return flipped
+  }
+
+  // Fallback: flip last digit
+  const chars = normalized.split('')
+  const last = parseInt(chars[chars.length - 1], 10)
+  chars[chars.length - 1] = ((last + 1) % 10).toString()
+  return chars.join('')
 }

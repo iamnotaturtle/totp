@@ -31,6 +31,11 @@ export default function App() {
               truncate to the digit count; no network needed on the client to
               display a code.
             </li>
+            <li>
+              <strong>Backup codes</strong> — separate one-time codes issued at
+              signup (not in the QR). Used when the authenticator is lost; each
+              code works once. Production apps store them hashed.
+            </li>
           </ol>
           <p>
             Spec:{' '}
@@ -54,9 +59,9 @@ export default function App() {
         </aside>
 
         <p className="disclaimer" role="note">
-          Demo only: secrets live in browser memory and reset on refresh. Do not
-          use real production credentials. Production apps need rate limiting
-          and replay protection.
+          Demo only: secrets and backup codes live in browser memory and reset on
+          refresh. Do not use real production credentials. Production apps need
+          rate limiting, hashed backup storage, and replay protection.
         </p>
 
         <SetupPanel />

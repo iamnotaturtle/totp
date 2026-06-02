@@ -562,3 +562,278 @@ body {
 .site-footer p {
   margin: 0;
 }
+
+.enrollment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0 1.25rem 0.5rem;
+}
+
+.enrollment-actions-hint {
+  padding: 0 1.25rem 1.25rem;
+}
+
+.account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.code-card {
+  cursor: pointer;
+  position: relative;
+}
+
+.code-card--selected {
+  outline: 2px solid var(--client);
+  outline-offset: 2px;
+}
+
+.code-card__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.code-card__remove {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+}
+
+.code-card__remove:hover {
+  color: var(--fail);
+}
+
+.code-card__selected-badge {
+  position: absolute;
+  top: 0.5rem;
+  right: 2.5rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--client);
+  background: var(--client-bg);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
+.btn--sm {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.btn--warn {
+  background: var(--fail-bg);
+  color: var(--fail);
+}
+
+.failure-toolbar {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.failure-toolbar h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+}
+
+.failure-toolbar__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.clock-offset {
+  margin: 1rem 0;
+}
+
+.clock-offset input[type='range'] {
+  width: 100%;
+}
+
+.time-step-preview {
+  margin: 1rem 0;
+}
+
+.time-step-preview h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.time-step-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .time-step-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.time-step-card {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+.time-step-card--current {
+  border-color: var(--server);
+  background: var(--server-bg);
+}
+
+.time-step-card--in-window {
+  box-shadow: inset 0 0 0 1px var(--success);
+}
+
+.time-step-card__label {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.time-step-card__step {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.time-step-card__code {
+  font-size: 1rem;
+  margin: 0.25rem 0;
+}
+
+.time-step-card__badge {
+  font-size: 0.65rem;
+  color: var(--success);
+  font-weight: 600;
+}
+
+.backup-codes-panel {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.backup-codes-panel h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+}
+
+.backup-codes-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.5rem 0;
+}
+
+.backup-codes-count {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.backup-codes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.35rem;
+}
+
+@media (max-width: 500px) {
+  .backup-codes-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.backup-code-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.35rem 0.5rem;
+  background: #fff;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.backup-code-item--used {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.backup-code-status {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.recovery-panel {
+  margin-top: 1.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--client-bg);
+}
+
+.recovery-panel summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.auth-code-input {
+  margin: 1rem 0;
+}
+
+.auth-mode-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.auth-mode-tab {
+  flex: 1;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.auth-mode-tab--active {
+  background: var(--server-bg);
+  border-color: var(--server);
+  font-weight: 600;
+}
+
+.auth-code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.auth-result__method {
+  font-weight: normal;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.auth-result__reason {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+}

@@ -6,12 +6,14 @@ import { useTotp } from '../context/TotpContext'
 
 export function SetupPanel() {
   const {
-    config,
+    draftConfig: config,
     updateField,
     uri,
     setUriFromString,
     generateNewSecret,
-    isValid,
+    isDraftValid: isValid,
+    registerOnServer,
+    addToAuthenticator,
   } = useTotp()
 
   const [advancedOpen, setAdvancedOpen] = useState(false)
@@ -37,10 +39,6 @@ export function SetupPanel() {
     }
   }, [uri, isValid])
 
-  const handleUriChange = (value: string) => {
-    setUriFromString(value)
-  }
-
   const copyUri = async () => {
     try {
       await navigator.clipboard.writeText(uri)
@@ -55,8 +53,9 @@ export function SetupPanel() {
         <span className="step-badge">Step 1</span>
         <h2>Enrollment</h2>
         <p className="panel__subtitle">
-          Configure the shared secret and parameters both sides use. In real
-          apps, the server shows the QR code during sign-up.
+          Configure the shared secret and parameters. In real apps, enrollment is
+          two separate steps: the server registers you and shows a QR code; your
+          authenticator scans it.
         </p>
       </header>
 
@@ -173,7 +172,7 @@ export function SetupPanel() {
           <textarea
             className="uri-field"
             value={uri}
-            onChange={(e) => handleUriChange(e.target.value)}
+            onChange={(e) => setUriFromString(e.target.value)}
             rows={3}
             spellCheck={false}
           />
@@ -190,6 +189,29 @@ export function SetupPanel() {
           )}
         </div>
       </div>
+
+      <div className="enrollment-actions">
+        <button
+          type="button"
+          className="btn btn--server"
+          onClick={registerOnServer}
+          disabled={!isValid}
+        >
+          Register on server
+        </button>
+        <button
+          type="button"
+          className="btn btn--primary"
+          onClick={addToAuthenticator}
+          disabled={!isValid}
+        >
+          Add to authenticator
+        </button>
+      </div>
+      <p className="field-hint enrollment-actions-hint">
+        Each button snapshots the current draft. You can add multiple accounts or
+        register several credentials without changing enrolled copies.
+      </p>
     </section>
   )
 }

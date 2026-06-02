@@ -1,24 +1,27 @@
-import { formatCode, getProgress } from '../lib/totp'
+import { formatCode } from '../lib/totp'
 import { useTotp } from '../context/TotpContext'
-import { CountdownBar } from './CountdownBar'
+import type { AuthResult } from '../context/TotpContext'
+import { accountLabel } from '../types/account'
+import { AuthCodeInput } from './AuthCodeInput'
+import { BackupCodesPanel } from './BackupCodesPanel'
+import { FailureScenarioToolbar } from './FailureScenarioToolbar'
+import { ServerClockOffset } from './ServerClockOffset'
+import { TimeStepPreview } from './TimeStepPreview'
 
 export function ServerPanel() {
   const {
-    config,
-    isValid,
-    enrolled,
+    serverCredentials,
+    selectedServerId,
+    setSelectedServerId,
     allowClockSkew,
     setAllowClockSkew,
-    authenticate,
     authResult,
-    totp,
-    tick,
+    setReplayProtection,
   } = useTotp()
 
-  void tick
-
-  const progress = totp ? getProgress(totp) : 0
-  const canAuth = isValid && enrolled && totp
+  const credential = serverCredentials.find((c) => c.id === selectedServerId)
+  const config = credential?.config
+  const period = config?.period ?? 30
 
   return (
     <section className="panel panel--server" aria-labelledby="server-heading">
@@ -33,81 +36,111 @@ export function ServerPanel() {
           </div>
         </div>
         <p className="panel__subtitle">
-          The service — stores the same secret and independently verifies codes
-          submitted by the client.
+          The service — stores a snapshot of enrollment and independently
+          verifies submitted codes.
         </p>
       </header>
 
       <div className="panel-body">
-        <div className="server-params">
-          <h3>Stored parameters</h3>
-          <dl className="param-list">
-            <div>
-              <dt>Issuer</dt>
-              <dd>{config.issuer || '—'}</dd>
-            </div>
-            <div>
-              <dt>Label</dt>
-              <dd>{config.label || '—'}</dd>
-            </div>
-            <div>
-              <dt>Secret</dt>
-              <dd className="mono truncate">
-                {config.secret ? `${config.secret.slice(0, 8)}…` : '—'}
-              </dd>
-            </div>
-            <div>
-              <dt>Algorithm</dt>
-              <dd>{config.algorithm}</dd>
-            </div>
-            <div>
-              <dt>Digits</dt>
-              <dd>{config.digits}</dd>
-            </div>
-            <div>
-              <dt>Period</dt>
-              <dd>{config.period}s</dd>
-            </div>
-          </dl>
-        </div>
-
-        <label className="toggle-row">
-          <input
-            type="checkbox"
-            checked={allowClockSkew}
-            onChange={(e) => setAllowClockSkew(e.target.checked)}
-          />
-          <span>
-            <strong>Allow clock skew</strong> — accept codes ±1 time step (RFC
-            6238; ~{config.period * 3}s window with default period)
-          </span>
-        </label>
-        {!allowClockSkew && (
-          <p className="field-hint">
-            Strict mode: only the current time step is accepted (window = 0).
-          </p>
-        )}
-
-        <button
-          type="button"
-          className="btn btn--server btn--block auth-button"
-          onClick={authenticate}
-          disabled={!canAuth}
-        >
-          <span className="auth-button__label">Authenticate</span>
-          {canAuth && totp && (
-            <CountdownBar progress={progress} accent="server" />
-          )}
-        </button>
-
-        {!enrolled && (
+        {serverCredentials.length === 0 ? (
           <p className="helper-text">
-            Add the account on the authenticator side first.
+            Register on the server using Step 1 enrollment above.
           </p>
-        )}
+        ) : (
+          <>
+            <label className="field field--full">
+              <span>Registered credential</span>
+              <select
+                value={selectedServerId ?? ''}
+                onChange={(e) => setSelectedServerId(e.target.value || null)}
+              >
+                {serverCredentials.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {accountLabel(c.config)}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-        {authResult && (
-          <AuthBreakdown result={authResult} period={config.period} />
+            {credential && (
+              <>
+                <div className="server-params">
+                  <h3>Stored parameters (snapshot)</h3>
+                  <dl className="param-list">
+                    <div>
+                      <dt>Issuer</dt>
+                      <dd>{config!.issuer || '—'}</dd>
+                    </div>
+                    <div>
+                      <dt>Label</dt>
+                      <dd>{config!.label || '—'}</dd>
+                    </div>
+                    <div>
+                      <dt>Secret</dt>
+                      <dd className="mono truncate">
+                        {config!.secret ? `${config!.secret.slice(0, 8)}…` : '—'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Algorithm</dt>
+                      <dd>{config!.algorithm}</dd>
+                    </div>
+                    <div>
+                      <dt>Digits</dt>
+                      <dd>{config!.digits}</dd>
+                    </div>
+                    <div>
+                      <dt>Period</dt>
+                      <dd>{config!.period}s</dd>
+                    </div>
+                  </dl>
+                  {credential.secretCorrupted && (
+                    <p className="field-hint field-hint--error">
+                      Demo: server secret is corrupted (does not match client).
+                    </p>
+                  )}
+                </div>
+
+                <BackupCodesPanel credential={credential} />
+
+                <TimeStepPreview />
+
+                <ServerClockOffset />
+
+                <label className="toggle-row">
+                  <input
+                    type="checkbox"
+                    checked={allowClockSkew}
+                    onChange={(e) => setAllowClockSkew(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Allow clock skew</strong> — accept codes ±1 time step
+                    (~{period * 3}s with default period)
+                  </span>
+                </label>
+
+                <label className="toggle-row">
+                  <input
+                    type="checkbox"
+                    checked={credential.replayProtection}
+                    onChange={(e) => setReplayProtection(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Reject reused TOTP codes</strong> — same time step
+                    cannot be accepted twice
+                  </span>
+                </label>
+
+                <FailureScenarioToolbar />
+
+                <AuthCodeInput credential={credential} />
+
+                {authResult && (
+                  <AuthBreakdown result={authResult} period={period} />
+                )}
+              </>
+            )}
+          </>
         )}
       </div>
     </section>
@@ -118,7 +151,7 @@ function AuthBreakdown({
   result,
   period,
 }: {
-  result: NonNullable<ReturnType<typeof useTotp>['authResult']>
+  result: AuthResult
   period: number
 }) {
   return (
@@ -128,53 +161,92 @@ function AuthBreakdown({
     >
       <p className="auth-result__title">
         {result.success ? 'Authentication successful' : 'Authentication failed'}
+        <span className="auth-result__method">
+          {' '}
+          ({result.method === 'backup' ? 'backup code' : 'TOTP'})
+        </span>
       </p>
+
+      {result.failureReason && (
+        <p className="auth-result__reason">{result.failureReason}</p>
+      )}
 
       <table className="breakdown-table">
         <tbody>
           <tr>
-            <th>Unix time</th>
+            <th>Submitted</th>
+            <td className="mono">
+              {result.method === 'totp'
+                ? formatCode(result.submittedCode)
+                : result.submittedCode}
+            </td>
+          </tr>
+          {result.method === 'totp' && result.serverCode && (
+            <tr>
+              <th>Server expected</th>
+              <td className="mono">{formatCode(result.serverCode)}</td>
+            </tr>
+          )}
+          <tr>
+            <th>Client Unix time</th>
             <td className="mono">{result.unixTime}</td>
           </tr>
-          <tr>
-            <th>Time step</th>
-            <td className="mono">
-              {result.timeStep}{' '}
-              <span className="muted">
-                (= floor({result.unixTime} / {period}))
-              </span>
-            </td>
-          </tr>
-          <tr>
-            <th>Client code</th>
-            <td className="mono">{formatCode(result.clientCode)}</td>
-          </tr>
-          <tr>
-            <th>Server expected</th>
-            <td className="mono">{formatCode(result.serverCode)}</td>
-          </tr>
-          <tr>
-            <th>Validation window</th>
-            <td className="mono">±{result.window}</td>
-          </tr>
-          <tr>
-            <th>Steps checked</th>
-            <td className="mono">{result.checkedSteps.join(', ')}</td>
-          </tr>
-          <tr>
-            <th>Delta</th>
-            <td className="mono">
-              {result.delta !== null ? result.delta : 'null (no match)'}
-            </td>
-          </tr>
+          {result.serverUnixTime !== undefined && (
+            <tr>
+              <th>Server Unix time</th>
+              <td className="mono">{result.serverUnixTime}</td>
+            </tr>
+          )}
+          {result.timeStep !== undefined && (
+            <tr>
+              <th>Time step</th>
+              <td className="mono">
+                {result.timeStep}{' '}
+                <span className="muted">(floor(serverTime / {period}))</span>
+              </td>
+            </tr>
+          )}
+          {result.window !== undefined && (
+            <tr>
+              <th>Validation window</th>
+              <td className="mono">±{result.window}</td>
+            </tr>
+          )}
+          {result.checkedSteps && (
+            <tr>
+              <th>Steps checked</th>
+              <td className="mono">{result.checkedSteps.join(', ')}</td>
+            </tr>
+          )}
+          {result.delta !== undefined && result.method === 'totp' && (
+            <tr>
+              <th>Delta</th>
+              <td className="mono">
+                {result.delta !== null ? result.delta : 'null (no match)'}
+              </td>
+            </tr>
+          )}
+          {result.replayRejected && (
+            <tr>
+              <th>Replay</th>
+              <td className="mono">Rejected</td>
+            </tr>
+          )}
+          {result.method === 'backup' && result.backupCodesRemaining !== undefined && (
+            <tr>
+              <th>Backup codes left</th>
+              <td className="mono">{result.backupCodesRemaining}</td>
+            </tr>
+          )}
         </tbody>
       </table>
 
-      <p className="field-hint">
-        Codes match only when secret, algorithm, digits, period, and time step
-        align. Delta is the step offset between client and server (0 = same
-        step).
-      </p>
+      {result.method === 'totp' && (
+        <p className="field-hint">
+          Codes match only when secret, algorithm, digits, period, and time step
+          align.
+        </p>
+      )}
     </div>
   )
 }

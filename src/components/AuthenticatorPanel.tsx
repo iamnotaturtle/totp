@@ -1,8 +1,17 @@
 import { useTotp } from '../context/TotpContext'
+import { accountLabel } from '../types/account'
 import { CodeCard } from './CodeCard'
+import { RecoveryPanel } from './RecoveryPanel'
 
 export function AuthenticatorPanel() {
-  const { isValid, enrolled, enroll } = useTotp()
+  const {
+    isDraftValid,
+    clientAccounts,
+    selectedClientId,
+    setSelectedClientId,
+    addToAuthenticator,
+    removeClientAccount,
+  } = useTotp()
 
   return (
     <section className="panel panel--client" aria-labelledby="client-heading">
@@ -22,27 +31,54 @@ export function AuthenticatorPanel() {
         </p>
       </header>
 
-      {!enrolled ? (
-        <div className="panel-body">
-          <p className="helper-text">
-            {isValid
-              ? 'Simulate scanning the QR code to add this account to your authenticator app.'
-              : 'Complete enrollment above (label + valid secret) before adding the account.'}
-          </p>
-          <button
-            type="button"
-            className="btn btn--primary btn--block"
-            onClick={enroll}
-            disabled={!isValid}
-          >
-            Add to authenticator
-          </button>
-        </div>
-      ) : (
-        <div className="panel-body">
-          <CodeCard />
-        </div>
-      )}
+      <div className="panel-body">
+        {clientAccounts.length === 0 ? (
+          <>
+            <p className="helper-text">
+              {isDraftValid
+                ? 'Simulate scanning the QR code to add this account to your authenticator app.'
+                : 'Complete enrollment above (label + valid secret) before adding the account.'}
+            </p>
+            <button
+              type="button"
+              className="btn btn--primary btn--block"
+              onClick={addToAuthenticator}
+              disabled={!isDraftValid}
+            >
+              Add to authenticator
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="account-list">
+              {clientAccounts.map((account) => (
+                <CodeCard
+                  key={account.id}
+                  config={account.config}
+                  selected={account.id === selectedClientId}
+                  onSelect={() => setSelectedClientId(account.id)}
+                  onRemove={() => removeClientAccount(account.id)}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="btn btn--secondary btn--block"
+              onClick={addToAuthenticator}
+              disabled={!isDraftValid}
+            >
+              Add another account
+            </button>
+            <p className="field-hint">
+              {selectedClientId
+                ? `Selected: ${accountLabel(clientAccounts.find((a) => a.id === selectedClientId)!.config)}`
+                : 'Select an account for “Fill from authenticator” on the server.'}
+            </p>
+          </>
+        )}
+
+        <RecoveryPanel />
+      </div>
     </section>
   )
 }
